@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Retour dans Jarvis</title>
+  <style>
+    :root{font:17px/1.5 system-ui,sans-serif;background:#0d1722;color:#edf4fe;color-scheme:dark}
+    body{margin:0;display:grid;place-items:center;min-height:100svh}
+    main{max-width:24rem;padding:2rem} h1{font-size:1.75rem;line-height:1.15}
+    p{color:#bdcada} a,button{display:block;box-sizing:border-box;width:100%;margin-top:1rem;
+    padding:.9rem 1rem;border-radius:1rem;text-align:center;text-decoration:none;
+    color:#0d1722;font:600 1rem system-ui;background:#87e6d3;border:0}
+    button{color:#c6eee7;border:1px solid #536a78;background:transparent}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Connexion à Jarvis</h1>
+    <p id="message">Pour connecter ta Tesla, commence dans l’onglet Tesla de Jarvis Automations.</p>
+    <div id="actions" hidden>
+      <a id="open">Revenir dans Jarvis</a>
+      <button id="copy" type="button">Copier le lien de retour</button>
+    </div>
+    <noscript>Active JavaScript pour revenir dans Jarvis.</noscript>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    history.replaceState(null, "", location.pathname);
+    const message = document.getElementById("message");
+    const code = params.get("code");
+    const state = params.get("state");
+    if (params.has("error")) {
+      message.textContent = "Autorisation interrompue. Tu peux reprendre la connexion depuis Jarvis.";
+    } else if (code && state && code.length < 4096 && /^[A-Za-z0-9_-]{32,100}$/.test(state)) {
+      const result = new URLSearchParams({code, state}).toString();
+      message.textContent = "Ouvre Jarvis pour terminer la connexion. Si ton navigateur bloque le retour, copie le lien et colle-le dans l’onglet Tesla. Ce lien est personnel.";
+      document.getElementById("actions").hidden = false;
+      document.getElementById("open").href = "intent://oauth/return?" + result + "#Intent;scheme=jarvisauto;package=fr.jarvis.automations;end";
+      document.getElementById("copy").onclick = async function () {
+        try {
+          await navigator.clipboard.writeText(location.origin + location.pathname + "?" + result);
+          this.textContent = "Lien copié";
+        } catch {
+          this.textContent = "Copie bloquée par le navigateur";
+        }
+      };
+    }
+  </script>
+</body>
+</html>
